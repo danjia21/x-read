@@ -122,7 +122,11 @@ A layout change can move nearby elements. A transform can sometimes be handled b
   await button.click();
   const storeUrl = 'https://chromewebstore.google.com/detail/cpdnlcmlfjdaehaaoddpgmhfgpnpbken';
   await expect(page.getByRole('link', {name:'Install x-read Notes for desktop Chrome'})).toHaveAttribute('href', storeUrl);
-  await expect(card.getByRole('status').getByRole('link', {name:'Install x-read Notes'})).toHaveAttribute('href', storeUrl);
+  if (testInfo.project.name === 'mobile-safari') {
+    await expect(card.getByRole('status').getByRole('link', {name:'Set up x-read Notes for Safari'})).toHaveAttribute('href', reader.origin + '/safari.html');
+  } else {
+    await expect(card.getByRole('status').getByRole('link', {name:'Install x-read Notes'})).toHaveAttribute('href', storeUrl);
+  }
   const payload = page.evaluate(() => new Promise(resolve => {
     window.addEventListener('message', event => {
       if (event.source === window && event.data?.type === 'x-read:open-with-notes') {

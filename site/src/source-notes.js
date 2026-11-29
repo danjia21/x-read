@@ -58,8 +58,10 @@ export function renderNotesAction(entry, source) {
     };
     window.addEventListener('message', handleResult);
     const timeout = setTimeout(() => {
-      const install = element('a', 'Install x-read Notes');
-      install.href = document.querySelector('.extension-install').href;
+      const isIPadOS = navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1;
+      const isIOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || isIPadOS;
+      const install = element('a', isIOS ? 'Set up x-read Notes for Safari' : 'Install x-read Notes');
+      install.href = document.querySelector(isIOS ? '#safari-install' : '.extension-install').href;
       finish('Extension unavailable. ', install);
     }, 2500);
     window.postMessage({type: 'x-read:open-with-notes', id, source: source.href, notes}, location.origin);

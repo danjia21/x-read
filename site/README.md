@@ -115,3 +115,16 @@ width, spacing, and overflow. It runs the actual overlay script directly, so
 there is no extension installation or publisher navigation for this test.
 Open the images in `playwright-artifacts/e2e/results/` or run `npm run test:e2e:report` to view
 the report. The regular `npm run verify` suite also runs this check.
+
+## Safari on iPhone and iPad
+
+The [Safari setup page](https://read.danjia.me/safari.html) explains how to install
+the free Userscripts extension and add the x-read script. Once Userscripts has
+access to the journal and the publisher, **Read with notes** opens the original
+article in a new Safari tab and places annotations inline.
+
+`npm run build` generates `dist/x-read.user.js` from the Safari bridge and the
+shared Chrome overlay. The bridge accepts requests from the public journal
+origin. The Playwright WebKit test simulates the Userscripts APIs and routes the
+journal and publisher to fixtures. Test installation and site permissions in
+Safari on an iPhone or iPad.

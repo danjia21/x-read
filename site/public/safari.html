@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>x-read Notes for iPhone and iPad</title>
+</head>
+<body>
+  <main>
+    <p><a href="/">Back to x-read</a></p>
+    <h1>x-read Notes for iPhone and iPad</h1>
+    <p>Show journal notes inline on the original publisher page in Safari.</p>
+    <ol>
+      <li>Install <a href="https://apps.apple.com/app/userscripts/id1463298887">Userscripts</a> from the App Store and open the app to check its scripts folder.</li>
+      <li>In Settings, go to <strong>Apps → Safari → Extensions → Userscripts</strong> and enable it.</li>
+      <li>In Safari, <a href="/x-read.user.js" download>download x-read.user.js</a>. In Files, move it from Downloads into the scripts folder shown in Userscripts.</li>
+      <li>Return to <a href="/">x-read</a>, open Userscripts from Safari’s page menu once to load the file, allow it on x-read, and reload the journal.</li>
+      <li>Tap <strong>Read with notes</strong>. The article opens in a new Safari tab. The first time you visit a publisher, allow Userscripts on that site and reload the article if needed. Future articles from an allowed publisher open with notes automatically.</li>
+    </ol>
+    <p>If you reload after the notes have appeared, use <strong>Read with notes</strong> again to restore them.</p>
+    <p>Safari passes the notes through Userscripts’ local storage. The script matches passages on your device. The publisher receives a normal article request.</p>
+  </main>
+</body>
+</html>
