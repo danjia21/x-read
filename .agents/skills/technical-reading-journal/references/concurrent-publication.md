@@ -4,7 +4,7 @@ Use this protocol for every journal worker. Entry generation may overlap, while 
 
 ## Isolation
 
-1. Resolve `origin`'s default branch. Fetch it with `--no-write-fetch-head` into a unique ref under `refs/journal-workers/`, then resolve that ref to an immutable commit OID.
+1. Resolve `origin`'s default branch. Choose a unique worker ID of lowercase letters, digits, and hyphens. Fetch with `git fetch --no-write-fetch-head origin` into `refs/journal-workers/<worker-id>/base`, then resolve that ref to an immutable commit OID. Use the same worker namespace for publication and verification refs.
 2. Create a unique temporary directory and detached worktree at that OID. Use only this worktree for duplicate detection, entry editing, validation, staging, and commits.
 3. Keep any retrieved source material in a separate unique temporary directory outside Git. Never stage it.
 4. Never switch, reset, stage, clean, stash, or edit the caller's checkout. Never use `FETCH_HEAD`, a mutable remote-tracking ref, or another worker's files as publication state.
@@ -34,4 +34,14 @@ After a successful push, fetch the primary branch into a new private verificatio
 
 Return a compact manifest with `url`, `status`, `entry_path`, `source_access`, `commit`, `remote_branch`, `remote_verified`, and a short guide or limitation. Valid statuses are `published`, `already_exists`, `superseded_by_existing`, `no_substantive_content`, `update_conflict`, and `publication_blocked`.
 
-After successful verification, remove clean temporary worktrees, source files, completed-entry copies, and private refs. Preserve state for `publication_blocked` or `update_conflict`. Never include source text, full entries, or diffs in the manifest.
+After successful verification, remove clean temporary worktrees, source files, completed-entry copies, and private refs. Run the cleanup helper from the caller's original checkout using its stable absolute path and the ref/OID pairs recorded by this worker:
+
+```sh
+/usr/bin/python3 -I /absolute/repo/.agents/skills/technical-reading-journal/scripts/cleanup_worker_refs.py <worker-id> <ref> <oid> [<ref> <oid> ...]
+```
+
+The helper deletes only the supplied refs in that worker namespace, atomically, and checks each recorded OID. Use the approved command prefix through the absolute script path, when available. If authorization is unavailable or cleanup fails, report the remaining refs in the manifest.
+
+On this managed workstation, reuse the approved command spellings `git ls-remote`, `git fetch --no-write-fetch-head origin`, `git worktree add --detach`, `git add`, `git commit`, `git push origin`, and `git worktree remove`. Set the tool working directory instead of adding `git -C`. Run each privileged command separately so its prefix can match. Use the existing `python3 scripts/fetch_wechat.py` prefix for WeChat retrieval.
+
+Preserve state for `publication_blocked` or `update_conflict`. Never include source text, full entries, or diffs in the manifest.
