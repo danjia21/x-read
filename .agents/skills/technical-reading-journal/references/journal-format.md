@@ -31,6 +31,8 @@ The body contains a reading guide followed by zero or more anchored notes:
 ```markdown
 # Reading guide
 
+**TL;DR** The article argues that group-relative training trades value-model memory for additional rollout compute.
+
 Compact original guidance for reading the source.
 
 ## The critic is exchanged, not free
@@ -49,6 +51,7 @@ sensitive to the numerical stabilizer and reward noise.
 ```
 
 - `# Reading guide` is required and appears exactly once.
+- Start the reading guide with a standalone paragraph labeled `**TL;DR**`, immediately below its heading and before the rest of the guide. In one or two original sentences in the entry language, state the article’s main takeaway and include any qualification needed to read it accurately.
 - Each `##` heading is the visible title of one note. Do not use the source heading as a substitute for a useful note title.
 - Put exactly one `x-read-anchor` comment immediately after each note heading.
 - The comment contains one JSON object with `heading` and `passage` string fields. Use an empty string when a field is unnecessary or unavailable.
@@ -70,7 +73,7 @@ Placement anchors are identifiers, not excerpts:
 Before committing, verify all of the following:
 
 1. `format` is exactly `notes-v1` and required metadata is present.
-2. The reading guide and every note are original journal prose.
+2. The reading guide starts with the TL;DR paragraph, and the guide and every note are original journal prose.
 3. Every note has valid anchor JSON with only `heading` and `passage`.
 4. Anchor limits are respected and no source body, media, or extended quotation remains.
 5. Every cited URL is intentional and every entry source URL is unique.
