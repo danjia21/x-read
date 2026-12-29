@@ -1,6 +1,6 @@
 ---
 name: technical-reading-journal
-description: Delegate each linked English or Chinese technical article to an isolated worker that reads, verifies, writes notes for the source-page overlay, commits, and safely publishes the entry.
+description: Delegate each linked English or Chinese technical article to an isolated worker that reads, verifies, writes notes for the source-page overlay, and commits one entry. Publish multiple entries together in one push.
 ---
 
 # Technical Reading Journal
@@ -11,12 +11,16 @@ Assume a reader with PhD-level deep-learning and computer-vision knowledge. Pres
 
 ## Delegate every entry
 
-The invoking agent orchestrates and never authors an entry. Delegate every URL to exactly one sub-agent. The worker owns duplicate detection, retrieval, research, entry creation or update, validation, commit, push, and remote verification.
+The invoking agent orchestrates and never authors an entry. Delegate every URL to exactly one sub-agent. The worker owns duplicate detection, retrieval, research, entry creation or update, validation, and commit. Choose the publication mode before dispatch and keep it across all waves of workers.
 
-- Spawn the worker without inherited conversation history when supported. Give it only the URL, create-or-update mode, absolute repository path, and an instruction to read this skill and its required references completely.
+- For one link, use `single`. The worker pushes and verifies its commit.
+- For multiple links, use `batch` for every worker. Workers never push. After all workers finish, the orchestrator follows the [batch publication protocol](references/concurrent-publication.md#batch-publication) to push all eligible commits once and verify them, even if only one entry changed. Skip the push if nothing changed.
+
+
+- Spawn the worker without inherited conversation history when supported. Give it only the URL, create-or-update mode, publication mode, absolute repository path, and an instruction to read this skill and its required references completely.
 - Never retrieve the article in the orchestrator or copy article-scale material into worker prompts or completion messages.
 - Dispatch independent URLs concurrently up to the available worker limit.
-- Require only a compact manifest containing the URL, status, entry path, access level, commit, pushed branch, remote verification, and a short guide or limitation.
+- Require only the compact manifest and any batch handoff details specified in the publication protocol.
 - Do not re-read completed entries unless a worker reports a validation or publication problem.
 
 Every worker uses an isolated checkout and follows [references/concurrent-publication.md](references/concurrent-publication.md). It never edits the caller's checkout.
@@ -32,7 +36,7 @@ Every worker uses an isolated checkout and follows [references/concurrent-public
    - If no substantive content is accessible, return `no_substantive_content` without creating an entry.
 4. Identify the thesis, argument structure, technical details, evidence, and useful note locations. Consult primary sources only where they materially clarify or verify a claim. Keep the supplied article central.
 5. Write a `notes-v1` entry using [references/journal-format.md](references/journal-format.md). Write in the article's primary language unless requested otherwise, while retaining established English technical terms where useful.
-6. Validate that the entry contains only metadata, original notes, citations, and minimal placement anchors. Commit and publish it with the concurrent publication protocol.
+6. Validate that the entry contains only metadata, original notes, citations, and minimal placement anchors. Commit it. In `batch` mode return the handoff immediately. Only `single` workers continue to publication.
 
 ## Editorial standard
 
@@ -44,4 +48,4 @@ The entry may rely on the source page for narrative context. Do not restate pass
 
 ## Finish
 
-Return only the compact manifest. The orchestrator leads its response with the short guide or limitation, then reports the linked entry, access status, commit, and verified remote destination. Never reproduce the article or full entry in the main conversation.
+Workers return only the compact manifest. The orchestrator leads its response with the short guide or limitation, then reports the linked entry, access status, commit, and verified remote destination for each published entry. Use final commit IDs and report any skipped or blocked URLs separately. Never reproduce the article or full entry in the main conversation.

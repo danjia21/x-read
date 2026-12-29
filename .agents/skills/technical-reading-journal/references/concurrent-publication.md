@@ -1,6 +1,6 @@
 # Concurrent generation and publication
 
-Use this protocol for every journal worker. Entry generation may overlap, while Git fast-forward checks serialize publication.
+Use this protocol for every journal worker. Workers may prepare commits concurrently. Only the designated publisher may push.
 
 ## Isolation
 
@@ -17,7 +17,21 @@ Validate the entry, stage only that entry, inspect the staged diff, and commit i
 
 For an update, record the entry path and its blob OID at the worker's base commit.
 
-## Optimistic publication
+## Batch publication
+
+**Batch workers** stop after committing. Return `ready` with the local commit OID, base OID, operation, original blob OID for updates, and cleanup details (worker ID, private ref/OID pairs, worktree and temporary paths). Leave the commit reachable in its detached worktree. Leave remote fields unset. Never push or claim publication. Workers with no changes clean up their own temporary resources before returning.
+
+**The orchestrator** waits for every URL, including later waves. Report failures separately and continue with all ready entries. If none are ready, skip publication.
+
+1. Follow Isolation with a unique publisher ID to fetch the latest primary branch and create a detached integration worktree. Use only Git objects from worker commits for integration.
+2. In request order, confirm each worker commit has the reported base as its sole parent and changes only its reported journal entry. Check the canonical URL and path against the **current integration HEAD**, including earlier accepted entries. Skip a create as `superseded_by_existing` if its URL already exists. Block an occupied create path. For updates require the same unique URL, path, and original blob OID or report `update_conflict`.
+3. Cherry-pick each eligible commit separately with `git cherry-pick <oid>`. Record the resulting HEAD for that URL. Never squash or merge. If integration fails, stop before pushing and preserve unpublished work as `publication_blocked`.
+4. If no commits were accepted, skip the push. Otherwise verify the range from the fetched base contains exactly the accepted commits in order and each accepted URL occurs exactly once. Run **one** `git push origin HEAD:refs/heads/<primary>` from the integration worktree. Never force-push or retry the batch push. If rejected, preserve the unpublished commits and report the blocker. If the outcome is uncertain, check the remote before reporting status.
+5. Fetch once into a fresh private verification ref. Apply the verification below to each resulting commit using that same snapshot. Report the published OIDs, which may differ from worker OIDs. Mark unverified results `publication_blocked` and retain recovery details. The orchestrator handles cleanup for handed-off workers and its integration checkout, preserving blocked or conflicting work.
+
+## Single-link publication
+
+Only a `single` worker follows this section.
 
 Try at most five times:
 
@@ -32,7 +46,7 @@ If five races or a non-race error prevents publication, preserve the worktree an
 
 After a successful push, fetch the primary branch into a new private verification ref. Confirm that its immutable OID contains the published commit and exactly one entry with the canonical URL.
 
-Return a compact manifest with `url`, `status`, `entry_path`, `source_access`, `commit`, `remote_branch`, `remote_verified`, and a short guide or limitation. Valid statuses are `published`, `already_exists`, `superseded_by_existing`, `no_substantive_content`, `update_conflict`, and `publication_blocked`.
+Return a compact manifest with `url`, `status`, `entry_path`, `source_access`, `commit`, `remote_branch`, `remote_verified`, and a short guide or limitation. Valid statuses are `ready` (internal batch handoff only), `published`, `already_exists`, `superseded_by_existing`, `no_substantive_content`, `update_conflict`, and `publication_blocked`.
 
 After successful verification, remove clean temporary worktrees, source files, completed-entry copies, and private refs. Run the cleanup helper from the caller's original checkout using its stable absolute path and the ref/OID pairs recorded by this worker:
 
