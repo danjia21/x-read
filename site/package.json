@@ -14,7 +14,8 @@
     "test:walkthrough:report": "playwright show-report playwright-artifacts/walkthrough/report",
     "verify": "npm run check:entries && npm test && npm run test:e2e",
     "check:entries": "node scripts/migrate-notes-only.mjs --check",
-    "check:math": "node scripts/check-math.js"
+    "check:math": "node scripts/check-math.js",
+    "build:pages": "npm run check:entries && npm run build && node scripts/build-pages.mjs"
   },
   "dependencies": {
     "dompurify": "^3.3.0",

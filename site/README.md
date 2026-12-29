@@ -4,7 +4,28 @@ x-read is a public reading journal. Anyone can browse, search, filter, and sort
 the notes library. **Read with notes** opens the original publisher page, where
 the Chrome extension can display individual notes inline.
 
-## How the library loads
+## Deploy to Cloudflare Pages
+
+Connect the GitHub repository under Workers & Pages → Create application →
+Continue to Pages → Import an existing Git repository. Use production branch
+`main`, no framework preset, the repository root, build command
+`cd site && npm ci && npm run build:pages` and output directory `site/dist`.
+The root `.node-version` selects Node 24. Leave automatic production builds on
+and include journal changes in any build watch paths.
+
+Each push validates the entries and builds the reader, Safari userscript and
+`library.json`. Pages rewrites `/api/library` to this static file. Last checked
+shows when the snapshot was built. Reload after a successful deployment to
+see new notes. If a build fails, check the deployment log and fix the source.
+The previous successful deployment stays available.
+
+Check the library count, search and Safari setup page on the assigned pages.dev
+host. Add `read.danjia.me` under Custom domains before pointing the DNS record
+for `read` at that host with a CNAME. Save the previous record for rollback.
+After HTTPS is active, test Read with notes on the custom domain. The installed
+browser integrations trust that domain and local development hosts.
+
+## How the optional Node server loads the library
 
 The Node server serves the landing page and `GET /api/library`. It checks the
 default branch of `danjia21/x-read` through the public GitHub REST API. When the

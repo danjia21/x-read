@@ -45,8 +45,7 @@ See [`reading-journal/README.md`](reading-journal/README.md) for the journal for
 ## Browser reader
 
 [`site/`](site/) is a public notes index with search, topic filters, sorting,
-and light and dark themes. The server fetches notes from public GitHub and shares
-a five-minute cache across visitors. **Read with notes** opens the original
+and light and dark themes. Cloudflare Pages builds the notes index from the journal on each push to main. **Read with notes** opens the original
 publisher page for inline annotation in desktop Chrome or Safari on iPhone and iPad.
 [Install x-read Notes for desktop Chrome](https://chromewebstore.google.com/detail/cpdnlcmlfjdaehaaoddpgmhfgpnpbken) or follow the
 [Safari setup guide](https://read.danjia.me/safari.html). See the

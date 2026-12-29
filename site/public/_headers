@@ -1,0 +1,5 @@
+/*
+  referrer-policy: no-referrer
+  x-content-type-options: nosniff
+  x-frame-options: DENY
+  content-security-policy: default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; style-src-attr 'unsafe-inline'; font-src 'self' https://fonts.gstatic.com; img-src 'self' https: data:; connect-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'
